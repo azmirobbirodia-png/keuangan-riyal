@@ -73,6 +73,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .empty{color:var(--mute);text-align:center;padding:28px 10px;font-size:14px}
 /* chips & segs */
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:4px -18px 6px;padding:2px 18px}
+#bh-j{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:visible;margin:12px 0 6px;padding:0}#bh-j button{justify-content:center;text-align:center}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
 .chips button[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
@@ -268,7 +269,7 @@ nav.nav .plus svg{width:26px;height:26px}
 <!-- ============ SHEET: bagi hasil ============ -->
 <div class="sheetbg" id="bhs" hidden><div class="sheet" role="dialog" aria-label="Bagi hasil dan modal">
   <div class="grab"></div><h3 id="bh-title">Bagi hasil &amp; modal</h3>
-  <div class="chips" id="bh-j" style="margin-top:12px"><button data-j="Bayar ke Investor">Bayar investor</button><button data-j="Ambil Pengelola">Ambil pengelola</button><button data-j="Tambah Modal">Tambah modal</button><button data-j="Tarik Modal">Tarik modal</button></div>
+  <div class="chips" id="bh-j"><button data-j="Bayar ke Investor">Bayar investor</button><button data-j="Ambil Pengelola">Ambil pengelola</button><button data-j="Tambah Modal">Tambah modal</button><button data-j="Tarik Modal">Tarik modal</button></div>
   <div id="bh-iw"><label for="bh-i">Investor</label><select id="bh-i"></select></div>
   <label for="bh-n">Jumlah</label><div class="fx"><span>Rp</span><input id="bh-n" inputmode="numeric" placeholder="0"></div>
   <p class="note" id="bh-hint"></p>
