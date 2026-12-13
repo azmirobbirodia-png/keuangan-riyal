@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta name="app-ver" content="2026-12-13b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eef1ec">
 <meta name="robots" content="noindex">
@@ -101,7 +102,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 2px 6px}
 input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);min-height:48px;font-size:16px}
-input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;height:48px;line-height:20px;text-align:left}
+.dt{position:relative;overflow:hidden;border-radius:14px;width:100%;min-width:0}.meta .dt{border-radius:99px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:48px;line-height:20px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type=date]::-webkit-calendar-picker-indicator{margin:0}
 .meta input[type=date]{height:44px}
@@ -261,7 +263,7 @@ nav.nav .plus svg{width:26px;height:26px}
   <div class="prev" id="e-prev"></div>
   <div class="qk" id="e-qk"></div>
   <div class="pad" id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k=",">,</button><button>0</button><button data-k="del" aria-label="Hapus angka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div>
-  <div class="meta"><input type="date" id="e-d" aria-label="Tanggal"><input id="e-k" placeholder="Catatan (opsional)" aria-label="Catatan"></div>
+  <div class="meta"><div class="dt"><input type="date" id="e-d" aria-label="Tanggal"></div><input id="e-k" placeholder="Catatan (opsional)" aria-label="Catatan"></div>
   <button class="btn" id="e-save">Simpan</button>
  </div>
 </div>
@@ -273,7 +275,7 @@ nav.nav .plus svg{width:26px;height:26px}
   <div id="bh-iw"><label for="bh-i">Investor</label><select id="bh-i"></select></div>
   <label for="bh-n">Jumlah</label><div class="fx"><span>Rp</span><input id="bh-n" inputmode="numeric" placeholder="0"></div>
   <p class="note" id="bh-hint"></p>
-  <div class="two"><div><label for="bh-d">Tanggal</label><input type="date" id="bh-d"></div><div><label for="bh-k">Catatan</label><input id="bh-k" placeholder="opsional"></div></div>
+  <div class="two"><div><label for="bh-d">Tanggal</label><div class="dt"><input type="date" id="bh-d"></div></div><div><label for="bh-k">Catatan</label><input id="bh-k" placeholder="opsional"></div></div>
   <button class="btn" id="bh-save">Simpan</button>
   <div class="two"><button class="btn sm gh" style="background:var(--soft)" id="bh-cancel">Batal</button><button class="btn sm red" id="bh-del" hidden>Hapus</button></div>
 </div></div>
@@ -504,7 +506,7 @@ $('c-go').onclick=()=>{if(!$('c-kas').value&&!$('c-sar').value){toast('Isi uang 
  S.cek=(S.cek||[]).concat([{id:uid(),d,at:new Date().toISOString(),kas,sar:sr,sysKas:Math.round(sysKas),sysSar}]).slice(-60);save('Hasil cek tersimpan')};
 
 /* ---------- settings ---------- */
-function invRow(v){return `<div class="card" style="margin-bottom:10px" data-iid="${esc(v.id)}"><label style="margin-top:0">Nama investor</label><input class="i-n" value="${esc(v.nama)}"><div class="two"><div><label>Modal awal</label><div class="fx"><span>Rp</span><input class="i-m" inputmode="numeric" value="${esc(v.modal?nf.format(v.modal):'')}"></div></div><div><label>Tanggal masuk</label><input type="date" class="i-d" value="${esc(v.mulai||'')}"></div></div><button class="btn sm red i-x" type="button">Hapus investor</button></div>`}
+function invRow(v){return `<div class="card" style="margin-bottom:10px" data-iid="${esc(v.id)}"><label style="margin-top:0">Nama investor</label><input class="i-n" value="${esc(v.nama)}"><div class="two"><div><label>Modal awal</label><div class="fx"><span>Rp</span><input class="i-m" inputmode="numeric" value="${esc(v.modal?nf.format(v.modal):'')}"></div></div><div><label>Tanggal masuk</label><div class="dt"><input type="date" class="i-d" value="${esc(v.mulai||'')}"></div></div></div><button class="btn sm red i-x" type="button">Hapus investor</button></div>`}
 $('invadd').onclick=()=>{$('invrows').insertAdjacentHTML('beforeend',invRow({id:uid(),nama:'',modal:0,mulai:today()}))};
 $('invrows').onclick=e=>{const b=e.target.closest('.i-x');if(!b)return;const c=b.closest('[data-iid]');if($('invrows').children.length<=1){toast('Minimal harus ada 1 investor');return}
  if(S.bh.some(x=>x.inv===c.dataset.iid)&&b.textContent!=='Yakin? Riwayatnya tetap ada'){b.textContent='Yakin? Riwayatnya tetap ada';return}c.remove()};
@@ -569,6 +571,10 @@ let S={settings:{...DEF},tx:[],bh:[],cek:[]};
 try{const c=localStorage.getItem('riyal');if(c)load(JSON.parse(c))}catch(e){}
 $('r-m').value=today().slice(0,7);invOpts();render();
 }
+
+/* ---------- auto-update: ambil versi terbaru tanpa menunggu cache ---------- */
+(function(){const cur=document.querySelector('meta[name=app-ver]').content;async function chk(){try{const t=await (await fetch(location.pathname,{cache:'reload'})).text();const m=t.match(/name="app-ver" content="([^"]+)"/);if(m&&m[1]!==cur&&!sessionStorage.getItem('upd-'+m[1])){sessionStorage.setItem('upd-'+m[1],1);location.reload()}}catch(e){}}
+chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 </body>
 </html>
