@@ -516,7 +516,11 @@ $('setform').addEventListener('submit',e=>{e.preventDefault();const pi=numK($('s
 
 /* ---------- reports ---------- */
 function repMonth(){const v=$('r-m').value||today().slice(0,7);return v+'-01'}
-async function offer(name,data){try{const b=data instanceof Blob?data:new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('File siap: '+name)}catch(e){toast('Gagal mengunduh, coba lagi')}}
+async function offer(name,data){let b;try{const ty=name.endsWith('.pdf')?'application/pdf':name.endsWith('.csv')?'text/csv;charset=utf-8':'application/json';b=data instanceof Blob?data:new Blob([name.endsWith('.csv')?'﻿'+data:data],{type:ty});
+ const f=typeof File==='function'?new File([b],name,{type:b.type||ty}):null;
+ if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});toast('File terkirim: '+name);return}catch(e){if(e&&e.name==='AbortError')return}}
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('File diunduh: '+name)}catch(e){toast('Gagal mengunduh, coba lagi')}}
+function safe(fn){return()=>{$('repmsg').textContent='';try{fn()}catch(e){console.error(e);$('repmsg').textContent='Gagal membuat file: '+(e&&e.message||e)}}}
 function invData(m){const a=m,b=mEnd(m),r=sum(a,b),pr=sum(addM(m,-1),mEnd(addM(m,-1)));let k=invs().findIndex(v=>v.id===$('r-i').value);if(k<0)k=0;const iv=invs()[k];
  const modal=Math.max(0,capAt(iv,b)),tm=totCap(b),totInv=sum('0000',b).invBy[k],paid=bhSum('Bayar ke Investor',b,iv.id);
  return{a,b,r,pr,k,iv,modal,tm,share:tm?modal/tm:0,hak:r.invBy[k],prHak:pr.invBy[k],totInv,paid,stk:stockAt(b),kas:kasAt(b)}}
@@ -526,7 +530,7 @@ const TH={theme:'grid',styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[
 const RA=n=>{const o={};for(let i=2;i<n;i++)o[i]={halign:'right'};return o};
 function sect(doc,y,t){if(y>262){doc.addPage();y=18}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(t,14,y);doc.setFont('helvetica','normal');return y+2}
 const ny=doc=>doc.lastAutoTable.finalY+8;
-$('pdfinv').onclick=()=>{if(!window.jspdf){$('repmsg').textContent='Pembuat PDF belum termuat. Periksa koneksi lalu muat ulang.';return}
+$('pdfinv').onclick=safe(()=>{if(!window.jspdf){$('repmsg').textContent='Pembuat PDF belum termuat. Periksa koneksi lalu muat ulang.';return}
  const m=repMonth(),d=invData(m),doc=pdfBase('LAPORAN BULANAN UNTUK PEMEGANG MODAL',m,'Investor: '+d.iv.nama);let y=sect(doc,34,'1. Ringkasan bulan ini');
  doc.autoTable({...TH,startY:y,body:[['Total modal usaha',rp(d.tm)],['Modal Anda',rp(d.modal)+' ('+pct(d.share)+')'],['Riyal dibeli',sar(d.r.bsar)+' senilai '+rp(d.r.brp)],['Riyal terjual',sar(d.r.sar)+' ('+d.r.n+'x penjualan)'],['Total penjualan',rp(d.r.jual)],['Modal riyal yang terjual',rp(d.r.hpp)],['Biaya operasional',rp(d.r.biaya)],['Laba bersih usaha',rp(d.r.laba)],['Porsi semua investor sesuai akad',Math.round(pI()*100)+'%'],['HAK ANDA BULAN INI',rp(d.hak)],['Imbal hasil bulan ini (dari modal Anda)',pct(d.modal?d.hak/d.modal:0)],['Hak Anda bulan lalu',rp(d.prHak)]]});
  y=sect(doc,ny(doc),'2. Posisi usaha & bagi hasil Anda (akhir bulan)');
@@ -537,8 +541,8 @@ $('pdfinv').onclick=()=>{if(!window.jspdf){$('repmsg').textContent='Pembuat PDF 
  y=sect(doc,ny(doc),(B.length?'5':'4')+'. Riwayat 12 bulan');const H=[];for(let k=11;k>=0;k--){const mm=addM(m,-k),s=sum(mm,mEnd(mm));H.push([fm(mm),nf.format(s.n),rp(s.laba),rp(s.invBy[d.k]),rp(S.bh.filter(x=>x.jenis==='Bayar ke Investor'&&x.inv===d.iv.id&&x.d>=mm&&x.d<=mEnd(mm)).reduce((a,x)=>a+x.jml,0)),rp(sum('0000',mEnd(mm)).invBy[d.k])])}
  doc.autoTable({...TH,startY:y,head:[['Bulan','Penjualan','Laba bersih','Hak Anda','Dibayar','Akumulasi hak']],body:H,columnStyles:{1:{halign:'right'},...RA(6)}});
  y=ny(doc)+4;if(y>250){doc.addPage();y=20}doc.setFontSize(10);doc.text('Dibuat oleh,',14,y);doc.text('Diketahui oleh,',130,y);doc.text('( '+S.settings.pengelola+' )',14,y+24);doc.text('( '+d.iv.nama+' )',130,y+24);
- offer('Laporan_Investor_'+d.iv.nama.replace(/[^A-Za-z0-9]+/g,'_')+'_'+fm(m).replace(' ','_')+'.pdf',doc.output('blob'))};
-$('pdfpgl').onclick=()=>{if(!window.jspdf){$('repmsg').textContent='Pembuat PDF belum termuat. Periksa koneksi lalu muat ulang.';return}
+ offer('Laporan_Investor_'+d.iv.nama.replace(/[^A-Za-z0-9]+/g,'_')+'_'+fm(m).replace(' ','_')+'.pdf',doc.output('blob'))});
+$('pdfpgl').onclick=safe(()=>{if(!window.jspdf){$('repmsg').textContent='Pembuat PDF belum termuat. Periksa koneksi lalu muat ulang.';return}
  const m=repMonth(),b=mEnd(m),r=sum(m,b),s=S.settings,doc=pdfBase('LAPORAN KINERJA PENGELOLA (INTERNAL)',m,'Investor: '+invs().map(v=>v.nama).join(', ')),MOD=totCap(b),tl=tgtLaba('m'),stk=stockAt(b);
  const J=r.list.filter(t=>t.t==='jual'),days=new Set(J.map(t=>t.d)).size,ms=J.map(t=>lg(t).laba/t.sar),buys=S.tx.filter(t=>t.t==='beli'),avgKb=buys.length?buys.reduce((a,t)=>a+t.kurs,0)/buys.length:0;
  let y=sect(doc,34,'1. Penghasilan pengelola vs target');
@@ -551,9 +555,9 @@ $('pdfpgl').onclick=()=>{if(!window.jspdf){$('repmsg').textContent='Pembuat PDF 
  doc.autoTable({...TH,startY:y,head:[['Minggu','Periode','Penjualan','SAR','Laba bersih','Margin/SAR','Hak pengelola']],body:W,columnStyles:RA(7)});
  const need=tl/((r.margin>0?r.margin:s.targetMargin)||1);y=sect(doc,ny(doc),'5. Rencana bulan depan (agar target tercapai)');
  doc.autoTable({...TH,startY:y,body:[['Laba yang dibutuhkan / bulan',rp(tl)],['Volume jual dibutuhkan pada margin saat ini',sar(need)],['Volume jual dibutuhkan / hari',sar(need/(s.hariOps||30))],['Putaran / hari dengan modal sekarang',(MOD?need/(s.hariOps||30)*avgKb/MOD:0).toFixed(1).replace('.',',')+'x']]});
- offer('Laporan_Pengelola_'+fm(m).replace(' ','_')+'.pdf',doc.output('blob'))};
-$('csv').onclick=()=>{const rows=[['Tanggal','Jenis','Keterangan','SAR','Kurs','Biaya','Uang masuk','Uang keluar','Modal rata-rata','Laba Bersih',...invs().map(v=>'Hak '+v.nama),'Hak Pengelola','Stok setelah']].concat(ledger().xs.map(t=>{const g=lg(t);return[t.d,TN[t.t],t.ket||'',t.sar,t.kurs,t.biaya||0,Math.round(g.rev),Math.round(g.buy+(t.biaya||0)),t.t==='jual'?g.avg.toFixed(2):'',Math.round(g.laba),...frac(t.d).map(f=>Math.round(g.laba*pI()*f)),Math.round(g.laba*pP()),Math.round(g.st)]}));
- offer('transaksi_riyal.csv',rows.map(r=>r.map(c=>{const v=String(c);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n'))};
+ offer('Laporan_Pengelola_'+fm(m).replace(' ','_')+'.pdf',doc.output('blob'))});
+$('csv').onclick=safe(()=>{const rows=[['Tanggal','Jenis','Keterangan','SAR','Kurs','Biaya','Uang masuk','Uang keluar','Modal rata-rata','Laba Bersih',...invs().map(v=>'Hak '+v.nama),'Hak Pengelola','Stok setelah']].concat(ledger().xs.map(t=>{const g=lg(t);return[t.d,TN[t.t],t.ket||'',t.sar,t.kurs,t.biaya||0,Math.round(g.rev),Math.round(g.buy+(t.biaya||0)),t.t==='jual'?g.avg.toFixed(2):'',Math.round(g.laba),...frac(t.d).map(f=>Math.round(g.laba*pI()*f)),Math.round(g.laba*pP()),Math.round(g.st)]}));
+ offer('transaksi_riyal.csv',rows.map(r=>r.map(c=>{const v=String(c);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n'))});
 
 
 $('bak').onclick=()=>offer('cadangan_keuangan_riyal_'+today()+'.json',JSON.stringify(S,null,1));
