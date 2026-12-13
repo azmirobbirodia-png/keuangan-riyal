@@ -51,7 +51,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .mini div.on{background:var(--lime)}
 .mini div.neg{background:#f3a08f}
 .minil{display:flex;gap:7px;font-size:11px;color:#cfe5d2}.minil span{flex:1;text-align:center}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
 .card{background:var(--card);border-radius:var(--r);padding:16px}
 .card.soft{background:var(--soft)}
 .k{font-size:13px;color:var(--mute)}
@@ -97,9 +97,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:99px;background:var(--lime);font-weight:600;font-size:16px;margin-top:12px}
 .btn.dk{background:var(--dark);color:#fff}.btn.gh{background:var(--card)}.btn.sm{min-height:46px;font-size:15px}
 .btn.red{background:#fbe3de;color:#a83a27}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 2px 6px}
 input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);min-height:48px;font-size:16px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;height:48px;line-height:20px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{margin:0}
+.meta input[type=date]{height:44px}
 input:focus,select:focus{outline:2px solid var(--lime2);outline-offset:1px}
 .fx{position:relative}.fx span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:600;font-size:14px}.fx input{padding-left:44px}
 .note{font-size:13px;color:var(--mute);margin:8px 2px 0}
