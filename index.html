@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00463c">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -26,7 +26,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
 h2{font-size:20px;margin:0 0 12px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-header{background:var(--g);color:#fff;padding:18px max(4vw,16px) 22px}
+header{background:var(--g);color:#fff;padding:max(18px,env(safe-area-inset-top)) max(4vw,16px,calc(50% - 534px)) 22px}
+.bars.none,.bars.none+.blab{display:none}
+html{-webkit-text-size-adjust:100%}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+nav.tabs{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .top h1{font-size:18px;color:var(--lime)}
 .sync{font-size:13px;color:#cfe3d9}
@@ -69,7 +73,7 @@ input::-webkit-calendar-picker-indicator{opacity:.6;cursor:pointer}
 .fx>span{position:absolute;top:50%;right:12px;transform:translateY(-50%);font-size:13px;font-weight:600;color:var(--mute);pointer-events:none}
 .fx.pre input{padding-left:42px;padding-right:12px}
 .fx.pre>span{left:12px;right:auto}
-header.compact{padding:14px max(4vw,16px)}
+header.compact{padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,calc(50% - 534px)) 14px}
 header.compact>:not(.top){display:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:360px){.row2{grid-template-columns:1fr}}
@@ -279,7 +283,7 @@ function render(){
  $('mleft').textContent='Capaian target '+pct(cap);$('mright').textContent='Target '+rp(tg);
  let days=[];if(period==='d'){days=r.list.filter(t=>t.t!=='beli').reverse().map(t=>lg(t).laba);$('bl1').textContent=days.length?'per transaksi':'';$('bl2').textContent=''}
  else{for(let d=a;d<=b;d=add(d,1))days.push(sum(d,d).laba);$('bl1').textContent=fd(a);$('bl2').textContent=fd(b)}
- const mx=Math.max(1,...days.map(Math.abs));$('bars').innerHTML=days.map(v=>`<div class="${v<0?'neg':v===0?'zero':''}" style="height:${Math.max(2,Math.abs(v)/mx*100)}%"></div>`).join('');
+ const mx=Math.max(1,...days.map(Math.abs));$('bars').classList.toggle('none',days.every(v=>!v));$('bars').innerHTML=days.map(v=>`<div class="${v<0?'neg':v===0?'zero':''}" style="height:${Math.max(2,Math.abs(v)/mx*100)}%"></div>`).join('');
  kv($('kvper'),[['Riyal dibeli',sar(r.bsar)+(r.nb?' ('+r.nb+'x)':'')],['Riyal terjual',sar(r.sar)+(r.n?' ('+r.n+'x)':'')],['Penjualan',rp(r.jual)],['Modal riyal yang terjual',rp(r.hpp)],['Biaya operasional',rp(r.biaya)],['Laba bersih',rp(r.laba),'hi'],['Margin bersih / SAR',rp1(r.margin),r.margin&&r.margin<S.settings.targetMargin?'bad':''],['Hak investor ('+Math.round(pI()*100)+'%)',rp(r.inv)],...(invs().length>1?invs().map((v,k)=>['  · '+v.nama,rp(r.invBy[k])]):[]),['Hak pengelola ('+Math.round(pP()*100)+'%)',rp(r.pgl)],['Status target',r.n?(r.laba>=tg?'TERCAPAI':'BELUM TERCAPAI'):'—',r.n&&r.laba<tg?'bad':'']]);
  const END='9999-12-31',all=sum('0000',END),stk=stockAt(END),modalNow=totCap(END),kas=kasAt(END);
  kv($('kvpos'),[['Stok riyal di tangan',sar(stk.st),'hi'],['Modal rata-rata stok',stk.st?rp1(stk.avg)+'/SAR':'-'],['Nilai stok (harga beli)',rp(stk.cost)],['Uang rupiah (rekening + tunai)',rp(kas),'hi'],['Total aset',rp(kas+stk.cost)],['Modal investor',rp(modalNow)],['Total laba sejak awal',rp(all.laba)],
@@ -432,7 +436,7 @@ $('restok').onclick=()=>{if(!pend)return;const old=JSON.parse(JSON.stringify(S))
 /* ---------- start ---------- */
 try{const c=localStorage.getItem('riyal');if(c)load(JSON.parse(c))}catch(e){}
 resetTx();resetBh();fillSet();$('r-m').value=cur.slice(0,7);render();
-(async()=>{const w=window.claude;if(!w||!w.use){$('sync').textContent='Data tersimpan di HP/laptop ini · rutin Backup di Pengaturan';return}
+(async()=>{const w=window.claude;if(!w||!w.use){$('sync').textContent='Tersimpan di perangkat ini';return}
  dl=await w.use('downloads').catch(()=>null);
  const u=await w.use('user').catch(()=>null),cw=u?await u.can('data.write'):null;if(cw===false){document.body.classList.add('ro');$('robanner').hidden=false;if(view==='tx'||view==='set')go('home')}
  db=await w.use('db').catch(()=>null);
